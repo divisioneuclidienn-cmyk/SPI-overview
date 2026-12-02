@@ -11,6 +11,8 @@
 
 #define CLOCK_SPEED_HZ  (1 * 1000000)
 
+static const char * TAG = "SPI_EXAMPLE";
+
 spi_device_handle_t spi_device1 = NULL;
 
 void SPI_Init(void){
@@ -23,6 +25,7 @@ void SPI_Init(void){
     .quadhd_io_num = -1,  // 4eme fil (QUAD SPI)
   };
   ESP_ERROR_CHECK(spi_bus_initialize(SPI_HOST, &bus_cfg, SPI_DMA_CH_AUTO));
+  ESP_LOGI(TAG, "SPI bus initialized.");
 
   // 2. Configuration de l'interface du composant
   spi_device_interface_config_t device_config = {
@@ -38,6 +41,7 @@ void SPI_Init(void){
     .queue_size       = 3,
   };
   ESP_ERROR_CHECK(spi_bus_add_device(SPI_HOST, &device_config, &spi_device1));
+  ESP_LOGI(TAG, "SPI device initialized.");
 }
 
 void spi_transmit(uint8_t * data, size_t lenght){
