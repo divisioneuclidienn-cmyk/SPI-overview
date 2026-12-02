@@ -35,7 +35,7 @@ void SPI_Init(void){
     .dummy_bits       = 0, 
 
     .clock_speed_hz   = CLOCK_SPEED_HZ,
-    .duty_cycle_pos   = 128, // ajustement fin du signal pour les hautes fréquences
+    .duty_cycle_pos   = 128, // duty cycle du signal d'horloge
     .mode             = 0,
     .spics_io_num     = CS,
     .queue_size       = 3,
