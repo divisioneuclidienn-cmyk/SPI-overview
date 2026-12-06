@@ -2,8 +2,11 @@
 #include "driver/spi_master.h"
 #include "driver/gpio.h"
 #include "esp_err.h"
+#include <string.h>
+#include "esp_log.h"
+//#include "RadioLib.h"
 
-#define SPI_HOST        SPI3_HOST
+#define SPI_HOST        SPI3_HOST // VSPI (on esp32)
 #define CLK             14
 #define MOSI            13
 #define MISO            12
@@ -35,7 +38,7 @@ void SPI_Init(void){
     .dummy_bits       = 0, 
 
     .clock_speed_hz   = CLOCK_SPEED_HZ,
-    .duty_cycle_pos   = 128, // duty cycle du signal d'horloge
+    .duty_cycle_pos   = 128, // duty cycle du signal d'horloge (128 = 50%)
     .mode             = 0,
     .spics_io_num     = CS,
     .queue_size       = 3,
@@ -45,6 +48,10 @@ void SPI_Init(void){
 }
 
 void spi_transmit(uint8_t * data, size_t lenght){
+  spi_transaction_t t;
+  memset(&t, 0, sizeof(t));
+
+
   spi_transaction_t spi_transaction = {
     .flags      = 0, 
     .length     = lenght * 8, // EN BITS !!!!!!!!!!!
@@ -57,5 +64,18 @@ void spi_transmit(uint8_t * data, size_t lenght){
 
 void app_main(void)
 {
+  SPI_Init();
   
+  char txBuff[32] = "Test !";
+  char rxBuff[32] = {0};
+
+  spi_transaction_t t;
+  memset(&t, 0, sizeof(t));
+  t.length    = strlen(txBuff) * 8;
+  t.tx_buffer = txBuff;
+  t.rx_buffer = rxBuff;
+
+  ESP_LOGI(TAG, "Sending : %s\n", txBuff);
+  ESP_ERROR_CHECK(spi_device_transmit(spi_device1, &t));
+  ESP_LOGI(TAG, "Received : %s\n", rxBuff);
 }
